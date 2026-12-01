@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="h3 fw-bold mb-3">Available Food Donations</h2>
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+      <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search food name, description, or location...">
+    </div>
+    <div class="col-md-4">
+      <select name="category" class="form-select">
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-brand-green w-100">Filter</button>
+    </div>
+  </form>
+
+  <div class="row g-4">
+    {% for item in donations %}
+    <div class="col-md-4">
+      <div class="card-clean overflow-hidden h-100 d-flex flex-column">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" class="food-card-img" alt="{{ item.food_name }}">
+        {% endif %}
+        <div class="p-4 flex-grow-1 d-flex flex-column">
+          <div class="small text-success fw-semibold mb-1">
+            {{ item.category }} · {{ item.servings }} servings
+            {% if item.is_expiring_soon %}· <span class="text-danger">Expiring Soon</span>{% endif %}
+          </div>
+          <h5 class="fw-bold">{{ item.food_name }}</h5>
+          <p class="small text-secondary flex-grow-1">{{ item.description|truncatewords:18 }}</p>
+          <p class="small text-secondary mb-2"><strong>Pickup:</strong> {{ item.pickup_location }}</p>
+          <a href="{% url 'food_detail' item.pk %}" class="btn btn-brand-green btn-sm">View Details</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-secondary">No available non-expired food listings match your search.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

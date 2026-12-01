@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="h3 fw-bold mb-4">Volunteer Dashboard</h2>
+
+  <div class="card-clean p-4 mb-4">
+    <h5 class="fw-bold mb-3">Available Pickup Assignments</h5>
+    {% for req in open_pickups %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center py-3 border-bottom gap-2">
+      <div>
+        <strong>{{ req.donation.food_name }}</strong> ({{ req.donation.servings }} servings)
+        <div class="small text-secondary">Pickup: {{ req.donation.pickup_location }} → Delivery: {{ req.delivery_location }}</div>
+      </div>
+      <form method="post" action="{% url 'claim_pickup' req.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-brand-orange btn-sm">Claim Pickup</button>
+      </form>
+    </div>
+    {% empty %}
+    <p class="small text-secondary mb-0">No open pickups available right now.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card-clean p-4">
+    <h5 class="fw-bold mb-3">My Assigned Tasks</h5>
+    {% for task in my_assignments %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center py-3 border-bottom gap-2">
+      <div>
+        <strong>{{ task.food_request.donation.food_name }}</strong>
+        <div class="small text-secondary">Status: {{ task.food_request.status }}</div>
+      </div>
+      <form method="post" action="{% url 'update_request_status' task.food_request.pk %}" class="d-flex gap-2">
+        {% csrf_token %}
+        {% if task.food_request.status == 'Volunteer Assigned' %}
+        <button name="status" value="Pickup in Progress" class="btn btn-brand-orange btn-sm">Start Pickup</button>
+        {% elif task.food_request.status == 'Pickup in Progress' %}
+        <button name="status" value="Delivered" class="btn btn-brand-green btn-sm">Mark Delivered</button>
+        {% elif task.food_request.status == 'Delivered' %}
+        <button name="status" value="Completed" class="btn btn-outline-success btn-sm">Mark Completed</button>
+        {% endif %}
+      </form>
+    </div>
+    {% empty %}
+    <p class="small text-secondary mb-0">No assigned tasks yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

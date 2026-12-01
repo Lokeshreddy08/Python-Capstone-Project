@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="bg-white border-bottom py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <p class="text-success fw-semibold mb-2">Food Donation and Redistribution</p>
+        <h1 class="display-5 fw-bold mb-3">Turn surplus food into daily community nourishment.</h1>
+        <p class="lead text-secondary mb-4">
+          Connect restaurants, hotels, event organizers, and individuals with verified NGOs and volunteers to rescue edible surplus food before it goes to waste.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'donate_food' %}" class="btn btn-brand-orange btn-lg">Donate Food</a>
+          <a href="{% url 'available_food' %}" class="btn btn-outline-success btn-lg">Find Food</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-clean p-4 bg-light">
+          <h5 class="fw-bold mb-3">Our Mission & Vision</h5>
+          <p class="small text-secondary mb-2"><strong>Mission:</strong> Reduce preventable food waste by giving kitchens a simple platform to match surplus meals with local NGOs.</p>
+          <p class="small text-secondary mb-0"><strong>Vision:</strong> Zero edible food wasted while communities have dependable access to safe, nutritious meals.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row text-center mt-5 pt-4 border-top g-3">
+      <div class="col-6 col-md-3">
+        <div class="h3 fw-bold mb-0">{{ stats.meals_served }}</div>
+        <div class="small text-secondary">Meals Shared</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="h3 fw-bold text-success mb-0">{{ stats.active_listings }}</div>
+        <div class="small text-secondary">Active Listings</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="h3 fw-bold mb-0">{{ stats.total_ngos }}</div>
+        <div class="small text-secondary">Partner NGOs</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="h3 fw-bold text-warning mb-0">{{ stats.completed_donations }}</div>
+        <div class="small text-secondary">Completed Deliveries</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="h3 fw-bold mb-4">How It Works</h2>
+  <div class="row g-4">
+    <div class="col-md-3"><div class="card-clean p-4 h-100"><h6>01. List Surplus</h6><p class="small text-secondary mb-0">Donors submit food quantity, servings, prep time, expiry deadline, and pickup address.</p></div></div>
+    <div class="col-md-3"><div class="card-clean p-4 h-100"><h6>02. NGO Requests</h6><p class="small text-secondary mb-0">NGOs search available non-expired food and submit collection requests.</p></div></div>
+    <div class="col-md-3"><div class="card-clean p-4 h-100"><h6>03. Volunteer Dispatch</h6><p class="small text-secondary mb-0">Approved pickups are claimed by or assigned to volunteers.</p></div></div>
+    <div class="col-md-3"><div class="card-clean p-4 h-100"><h6>04. Safe Delivery</h6><p class="small text-secondary mb-0">Live status tracking records delivery through completion.</p></div></div>
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 fw-bold mb-0">Latest Available Donations</h2>
+    <a href="{% url 'available_food' %}" class="text-success fw-semibold text-decoration-none">View all</a>
+  </div>
+  <div class="row g-4">
+    {% for item in active_donations %}
+    <div class="col-md-4">
+      <div class="card-clean overflow-hidden h-100 d-flex flex-column">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" class="food-card-img" alt="{{ item.food_name }}">
+        {% endif %}
+        <div class="p-4 flex-grow-1 d-flex flex-column">
+          <div class="small text-success fw-semibold mb-1">{{ item.category }} · {{ item.servings }} servings</div>
+          <h5 class="fw-bold">{{ item.food_name }}</h5>
+          <p class="small text-secondary flex-grow-1">{{ item.description|truncatewords:18 }}</p>
+          <a href="{% url 'food_detail' item.pk %}" class="btn btn-brand-green btn-sm mt-2">View Details</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-secondary">No active listings right now. Click Donate Food to add the first listing.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

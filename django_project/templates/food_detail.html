@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5" style="max-width: 860px;">
+  <div class="card-clean p-4">
+    {% if donation.image %}
+    <img src="{{ donation.image.url }}" class="img-fluid rounded mb-4" style="max-height: 360px; width: 100%; object-fit: cover;" alt="{{ donation.food_name }}">
+    {% endif %}
+    <div class="small text-success fw-semibold mb-1">{{ donation.category }} · {{ donation.quantity }} ({{ donation.servings }} servings)</div>
+    <h2 class="h3 fw-bold mb-3">{{ donation.food_name }}</h2>
+    <p class="text-secondary">{{ donation.description }}</p>
+    <hr>
+    <div class="row small g-2 mb-4">
+      <div class="col-md-6"><strong>Pickup Location:</strong> {{ donation.pickup_location }}</div>
+      <div class="col-md-6"><strong>Donor Contact:</strong> {{ donation.donor_contact }}</div>
+      <div class="col-md-6"><strong>Prepared At:</strong> {{ donation.prepared_at }}</div>
+      <div class="col-md-6"><strong>Safe Until:</strong> {{ donation.expires_at }}</div>
+      {% if donation.safety_notes %}
+      <div class="col-12"><strong>Safety Notes:</strong> {{ donation.safety_notes }}</div>
+      {% endif %}
+    </div>
+
+    {% if user.is_authenticated and user.profile.role == 'ngo' and donation.status == 'Available' and not donation.is_expired %}
+    <form method="post" class="border-top pt-4">
+      {% csrf_token %}
+      <h5 class="fw-bold mb-3">Request This Food</h5>
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">{{ field.label }}</label>
+        {{ field }}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-brand-orange">Submit Request</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

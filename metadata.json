@@ -1,0 +1,8 @@
+{
+  "name": "Food Donation and Redistribution",
+  "description": "Community surplus food donation and redistribution platform connecting food donors, NGOs, and volunteers to reduce food waste.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

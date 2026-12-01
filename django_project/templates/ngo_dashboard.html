@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 fw-bold mb-0">NGO Dashboard</h2>
+    <a href="{% url 'available_food' %}" class="btn btn-brand-green">Find Available Food</a>
+  </div>
+
+  <div class="card-clean p-4 mb-4">
+    <h5 class="fw-bold mb-3">My Submitted Food Requests</h5>
+    {% for req in my_requests %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center py-3 border-bottom gap-2">
+      <div>
+        <strong>{{ req.donation.food_name }}</strong> · {{ req.donation.servings }} servings
+        <div class="small text-secondary">Pickup: {{ req.donation.pickup_location }} → Delivery: {{ req.delivery_location }}</div>
+        <div class="small fw-semibold text-success">Status: {{ req.status }}</div>
+      </div>
+      {% if req.status == 'Delivered' %}
+      <form method="post" action="{% url 'update_request_status' req.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="status" value="Completed">
+        <button class="btn btn-brand-green btn-sm">Confirm Completed</button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="small text-secondary mb-0">You have not requested any food yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="h3 fw-bold mb-4">Donation History</h2>
+  <div class="card-clean p-4 table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Date</th><th>Food Item</th><th>Action</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at }}</td>
+          <td>{{ log.donation.food_name }}</td>
+          <td>{{ log.action }}</td>
+          <td>{{ log.status_snapshot }}</td>
+          <td>{{ log.notes }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-secondary">No history records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

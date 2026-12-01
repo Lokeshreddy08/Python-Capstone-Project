@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="h3 fw-bold mb-4">Admin Dashboard</h2>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card-clean p-3"><div class="small text-secondary">Total Users</div><div class="h4 fw-bold mb-0">{{ stats.total_users }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card-clean p-3"><div class="small text-secondary">Donors / NGOs / Volunteers</div><div class="h4 fw-bold mb-0">{{ stats.total_donors }} / {{ stats.total_ngos }} / {{ stats.total_volunteers }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card-clean p-3"><div class="small text-secondary">Total Donations</div><div class="h4 fw-bold mb-0">{{ stats.total_donations }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="card-clean p-3"><div class="small text-secondary">Pending / Approved / Completed</div><div class="h4 fw-bold mb-0">{{ stats.pending_requests }} / {{ stats.approved_requests }} / {{ stats.completed_donations }}</div></div></div>
+  </div>
+
+  <div class="card-clean p-4 mb-4">
+    <h5 class="fw-bold mb-3">Manage NGO Requests & Volunteer Assignments</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Food</th><th>NGO</th><th>Status Update</th><th>Assign Volunteer</th></tr></thead>
+        <tbody>
+          {% for req in requests_list %}
+          <tr>
+            <td>{{ req.donation.food_name }}</td>
+            <td>{{ req.ngo.first_name|default:req.ngo.username }}</td>
+            <td>
+              <form method="post" action="{% url 'update_request_status' req.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <select name="status" class="form-select form-select-sm">
+                  {% for s in status_choices %}
+                  <option value="{{ s }}" {% if req.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-outline-success btn-sm">Save</button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="{% url 'admin_assign_volunteer' req.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <select name="volunteer_id" class="form-select form-select-sm">
+                  <option value="">Select volunteer</option>
+                  {% for v in volunteers %}
+                  <option value="{{ v.user.id }}">{{ v.user.first_name|default:v.user.username }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-brand-green btn-sm">Assign</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card-clean p-4">
+    <h5 class="fw-bold mb-3">Manage Users</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Verified</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for p in users %}
+          <tr>
+            <td>{{ p.user.username }} ({{ p.organization_name }})</td>
+            <td>{{ p.get_role_display }}</td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.is_verified|yesno:"Yes,Suspended" }}</td>
+            <td>
+              <form method="post" action="{% url 'admin_toggle_verify' p.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-outline-secondary btn-sm">Toggle</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

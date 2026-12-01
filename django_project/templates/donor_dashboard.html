@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 fw-bold mb-0">Food Donor Dashboard</h2>
+    <a href="{% url 'donate_food' %}" class="btn btn-brand-orange">+ Donate Food</a>
+  </div>
+
+  <div class="card-clean p-4 mb-4">
+    <h5 class="fw-bold mb-3">Incoming NGO Requests</h5>
+    {% for req in incoming_requests %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center py-2 border-bottom gap-2">
+      <div>
+        <strong>{{ req.donation.food_name }}</strong> — NGO: {{ req.ngo.first_name|default:req.ngo.username }} ({{ req.status }})
+        <div class="small text-secondary">Delivery: {{ req.delivery_location }}</div>
+      </div>
+      {% if req.status == 'Pending' %}
+      <form method="post" action="{% url 'donor_decision' req.pk %}" class="d-flex gap-2">
+        {% csrf_token %}
+        <button name="decision" value="Accepted" class="btn btn-brand-green btn-sm">Accept</button>
+        <button name="decision" value="Rejected" class="btn btn-outline-danger btn-sm">Reject</button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="small text-secondary mb-0">No NGO requests yet.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card-clean p-4">
+    <h5 class="fw-bold mb-3">My Donations</h5>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Food</th><th>Qty</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for d in donations %}
+          <tr>
+            <td>{{ d.food_name }}</td>
+            <td>{{ d.quantity }} ({{ d.servings }} ppl)</td>
+            <td>{{ d.expires_at }}</td>
+            <td>{{ d.status }}</td>
+            <td>
+              {% if d.status == 'Available' %}
+              <form method="post" action="{% url 'cancel_donation' d.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-link btn-sm text-danger p-0">Cancel</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
